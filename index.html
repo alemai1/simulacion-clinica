@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulador de Valoración de Enfermería - Respiratorio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root {
+            --primary: #1976d2;
+            --primary-light: #e3f2fd;
+            --accent: #ff9800;
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --danger: #e53935;
+            --success: #2e7d32;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: #222;
+            font-size: 15px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #42a5f5);
+            color: white;
+            padding: 1rem 1.2rem;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        header p {
+            margin: 0.2rem 0 0;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0.8rem 0.7rem 1.2rem;
+        }
+
+        .steps {
+            display: flex;
+            overflow-x: auto;
+            padding: 0.3rem 0;
+            margin-bottom: 0.6rem;
+            gap: 0.4rem;
+        }
+
+        .step {
+            flex: 1 0 auto;
+            min-width: 105px;
+            padding: 0.45rem 0.55rem;
+            border-radius: 999px;
+            border: 1px solid #bbdefb;
+            font-size: 0.75rem;
+            text-align: center;
+            background: #e3f2fd;
+            color: #0d47a1;
+            opacity: 0.7;
+            white-space: nowrap;
+        }
+
+        .step.active {
+            background: #fff;
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+            opacity: 1;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 0.9rem;
+            padding: 0.95rem;
+            margin-bottom: 0.9rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.12rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            background: var(--primary-light);
+            color: #0d47a1;
+        }
+
+        .case-text {
+            font-size: 0.9rem;
+            line-height: 1.45;
+            background: #fafafa;
+            padding: 0.7rem;
+            border-radius: 0.7rem;
+            border-left: 3px solid var(--primary);
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            margin-top: 0.55rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.55rem 0.55rem;
+            border-radius: 0.55rem;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+            margin-top: 0.18rem;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .inline-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .inline-group > div {
+            flex: 1;
+        }
+
+        .hint {
+            font-size: 0.78rem;
+            color: #666;
+            margin-top: 0.2rem;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 0.45rem;
+        }
+
+        .chip {
+            padding: 0.35rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid #b0bec5;
+            font-size: 0.8rem;
+            background: #eceff1;
+            cursor: pointer;
+        }
+
+        .chip.selected {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: #0d47a1;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.6rem;
+            margin-top: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border-radius: 999px;
+            border: none;
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            min-height: 44px; /* cómodo para dedo */
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--primary);
+        }
+
+        .btn-small {
+            font-size: 0.8rem;
+            padding: 0.45rem 0.7rem;
+            min-height: 40px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+        }
+
+        .pill-success {
+            background: #e8f5e9;
+            color: var(--success);
+        }
+
+        .pill-danger {
+            background: #ffebee;
+            color: var(--danger);
+        }
+
+        .pill-neutral {
+            background: #eceff1;
+            color: #455a64;
+        }
+
+        .feedback {
+            font-size: 0.8rem;
+            margin-top: 0.45rem;
+        }
+
+        .feedback.good {
+            color: var(--success);
+        }
+
+        .feedback.bad {
+            color: var(--danger);
+        }
+
+        .drag-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-top: 0.5rem;
+        }
+
+        .drag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 0.45rem;
+        }
+
+        .drag-item {
+            padding: 0.35rem 0.6rem;
+            border-radius: 0.6rem;
+            background: #fff3e0;
+            border: 1px solid #ffcc80;
+            font-size: 0.8rem;
+            cursor: grab;
+        }
+
+        .drop-zone {
+            flex: 1;
+            border-radius: 0.7rem;
+            border: 2px dashed #b0bec5;
+            padding: 0.5rem;
+            min-height: 80px;
+            background: #fafafa;
+        }
+
+        .drop-zone h4 {
+            margin: 0 0 0.3rem;
+            font-size: 0.85rem;
+        }
+
+        .drop-zone p {
+            margin: 0;
+            font-size: 0.75rem;
+            color: #78909c;
+        }
+
+        .drop-zone .drag-item {
+            margin-bottom: 0.3rem;
+        }
+
+        .summary-block {
+            background: #fafafa;
+            border-radius: 0.7rem;
+            padding: 0.7rem;
+            margin-top: 0.5rem;
+            border-left: 3px solid #b0bec5;
+            font-size: 0.85rem;
+        }
+
+        .summary-block h3 {
+            margin-top: 0;
+            font-size: 0.9rem;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e0f2f1;
+            color: #00695c;
+            font-size: 0.75rem;
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+            margin-right: 0.3rem;
+            margin-top: 0.25rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            main {
+                padding: 1rem 1.2rem 2rem;
+            }
+
+            .inline-group {
+                flex-direction: row;
+            }
+
+            .drag-container {
+                flex-direction: row;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Simulador de Valoración de Enfermería</h1>
+    <p>Módulo: Valoración respiratoria + datos subjetivos/objetivos</p>
+</header>
+
+<main>
+    <div class="steps">
+        <div class="step active" data-step="1">1. Caso clínico</div>
+        <div class="step" data-step="2">2. Datos del paciente</div>
+        <div class="step" data-step="3">3. Exploración respiratoria</div>
+        <div class="step" data-step="4">4. Subjetivo vs Objetivo</div>
+        <div class="step" data-step="5">5. Resumen</div>
+    </div>
+
+    <!-- Paso 1: Caso clínico -->
+    <section class="card" id="step-1">
+        <h2>1. Caso clínico <span class="badge">Escenario base</span></h2>
+        <p class="case-text">
+            Varón de 65 años que consulta por <strong>sensación de falta de aire</strong> progresiva desde hace 3 días,
+            que empeora al caminar unos pocos metros. 
+            Refiere <strong>tos con expectoración amarillenta</strong> y sensación de opresión torácica leve.
+            No refiere dolor torácico intenso ni hemoptisis. 
+        </p>
+        <p class="hint">
+            Lee el caso y luego completa los datos de identificación y la valoración respiratoria del paciente.
+        </p>
+        <div class="buttons">
+            <button class="btn-primary" onclick="goToStep(2)">
+                Siguiente: Datos del paciente ➜
+            </button>
+            <button class="btn-ghost btn-small" onclick="toggleModeloCaso()">
+                Ver guía de preguntas
+            </button>
+        </div>
+        <div id="modelo-caso" class="summary-block hidden">
+            <h3>Guía rápida de entrevista inicial</h3>
+            <ul style="padding-left:1rem; margin:0; font-size:0.8rem;">
+                <li>Inicio y evolución de la disnea (desde cuándo, si empeora con esfuerzo o en reposo).</li>
+                <li>Relación con el decúbito (disnea al acostarse, ortopnea).</li>
+                <li>Características de la tos y la expectoración (color, cantidad).</li>
+                <li>Antecedentes respiratorios (EPOC, asma, infecciones previas).</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Paso 2: Datos del paciente -->
+    <section class="card hidden" id="step-2">
+        <h2>2. Datos del paciente <span class="badge">Identificación</span></h2>
+        <div class="inline-group">
+            <div>
+                <label>Nombre o código del paciente *</label>
+                <input type="text" id="paciente-nombre" placeholder="Ej.: Paciente A / José P.">
+            </div>
+            <div>
+                <label>Edad *</label>
+                <input type="number" id="paciente-edad" min="0" max="120" placeholder="65">
+            </div>
+        </div>
+        <div class="inline-group">
+            <div>
+                <label>Sexo</label>
+                <select id="paciente-sexo">
+                    <option value="">Seleccionar</option>
+                    <option value="Masculino" selected>Masculino</option>
+                    <option value="Femenino">Femenino</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+            <div>
+                <label>Fecha de valoración</label>
+                <input type="date" id="paciente-fecha">
+            </div>
+        </div>
+
+        <label>Motivo de consulta (escribe con tus palabras)</label>
+        <textarea id="paciente-motivo" placeholder="Paciente refiere falta de aire de 3 días de evolución que empeora con esfuerzos..."></textarea>
+
+        <h3 style="font-size:0.95rem; margin-top:0.9rem;">Signos vitales respiratorios</h3>
+        <div class="inline-group">
+            <div>
+                <label>Frecuencia respiratoria (rpm)</label>
+                <input type="number" id="fr" placeholder="Ej.: 26">
+            </div>
+            <div>
+                <label>SatO₂ (%)</label>
+                <input type="number" id="sato2" placeholder="Ej.: 89">
+            </div>
+        </div>
+        <div class="inline-group">
+            <div>
+                <label>Frecuencia cardíaca (lpm)</label>
+                <input type="number" id="fc" placeholder="Ej.: 110">
+            </div>
+            <div>
+                <label>Presión arterial (mmHg)</label>
+                <input type="text" id="pa" placeholder="Ej.: 150/90">
+            </div>
+        </div>
+        <p class="hint">
+            Recuerda que la disnea suele acompañarse de taquipnea y/o alteración de la saturación de oxígeno.
+        </p>
+
+        <div class="buttons">
+            <button class="btn-secondary" onclick="goToStep(1)">⟵ Volver</button>
+            <button class="btn-primary" onclick="validarPaso2()">Siguiente: Exploración respiratoria ➜</button>
+        </div>
+        <div id="feedback-step2" class="feedback"></div>
+    </section>
+
+    <!-- Paso 3: Exploración respiratoria -->
+    <section class="card hidden" id="step-3">
+        <h2>3. Exploración respiratoria <span class="badge">Inspección / Auscultación</span></h2>
+
+        <h3 style="font-size:0.95rem;">Inspección</h3>
+        <p class="hint">
+            Selecciona los hallazgos que esperas encontrar en un paciente con disnea moderada.
+        </p>
+        <div class="chips" id="chips-inspeccion">
+            <div class="chip" data-group="inspeccion">Uso de musculatura accesoria</div>
+            <div class="chip" data-group="inspeccion">Tiraje intercostal</div>
+            <div class="chip" data-group="inspeccion">Tórax simétrico, sin esfuerzo visible</div>
+            <div class="chip" data-group="inspeccion">Cianosis peribucal</div>
+            <div class="chip" data-group="inspeccion">Respiración tranquila a 14 rpm</div>
+        </div>
+
+        <h3 style="font-size:0.95rem; margin-top:0.9rem;">Auscultación</h3>
+        <p class="hint">
+            Elige los hallazgos más coherentes con el caso clínico.
+        </p>
+        <div class="chips" id="chips-auscultacion">
+            <div class="chip" data-group="auscultacion">Murmullo vesicular conservado</div>
+            <div class="chip" data-group="auscultacion">Sibilancias diseminadas</div>
+            <div class="chip" data-group="auscultacion">Roncus</div>
+            <div class="chip" data-group="auscultacion">Silencio auscultatorio total</div>
+        </div>
+
+        <label>Describe brevemente tu exploración respiratoria</label>
+        <textarea id="exploracion-descripcion" placeholder="Ej.: Paciente taquipneico, uso de musculatura accesoria, tiraje intercostal, sibilancias diseminadas a la auscultación..."></textarea>
+
+        <div class="buttons">
+            <button class="btn-secondary" onclick="goToStep(2)">⟵ Volver</button>
+            <button class="btn-primary" onclick="validarPaso3()">Siguiente: Subjetivo vs Objetivo ➜</button>
+        </div>
+        <div id="feedback-step3" class="feedback"></div>
+    </section>
+
+    <!-- Paso 4: Subjetivo vs Objetivo -->
+    <section class="card hidden" id="step-4">
+        <h2>4. Clasifica los datos <span class="badge">Subjetivos / Objetivos</span></h2>
+        <p class="hint">
+            Arrastra cada frase al recuadro correspondiente. Si tocas un ítem, también irá cambiando de lugar.
+        </p>
+
+        <div class="drag-list" id="drag-source">
+            <!-- ítems generados por JS -->
+        </div>
+
+        <div class="drag-container">
+            <div class="drop-zone" id="drop-subjetivo">
+                <h4>Datos subjetivos</h4>
+                <p>Lo que el paciente refiere o describe con sus palabras.</p>
+            </div>
+            <div class="drop-zone" id="drop-objetivo">
+                <h4>Datos objetivos</h4>
+                <p>Lo que el profesional observa, mide o registra.</p>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-secondary" onclick="goToStep(3)">⟵ Volver</button>
+            <button class="btn-primary" onclick="corregirSubjObj()">Corregir clasificación</button>
+        </div>
+        <div id="feedback-subjobj" class="feedback"></div>
+        <button class="btn-ghost btn-small" style="margin-top:0.45rem;" onclick="goToStep(5)">
+            Saltar al resumen ➜
+        </button>
+    </section>
+
+    <!-- Paso 5: Resumen -->
+    <section class="card hidden" id="step-5">
+        <h2>5. Resumen de la valoración <span class="badge">Hoja de enfermería (mini)</span></h2>
+
+        <div class="summary-block" id="resumen-identificacion"></div>
+        <div class="summary-block" id="resumen-respiratorio"></div>
+        <div class="summary-block" id="resumen-subjobj"></div>
+
+        <p class="hint">
+            Puedes hacer captura de pantalla o imprimir esta sección para discutirla en clase o usarla como evidencia.
+        </p>
+
+        <div class="buttons">
+            <button class="btn-secondary" onclick="goToStep(4)">⟵ Volver</button>
+            <button class="btn-ghost" onclick="reiniciarSimulador()">Reiniciar simulación</button>
+        </div>
+    </section>
+</main>
+
+<script>
+    let datos = {
+        identificacion: {},
+        respiratorio: {
+            inspeccion: [],
+            auscultacion: [],
+            descripcion: ""
+        },
+        subjObj: {
+            subjetivos: [],
+            objetivos: [],
+            aciertos: 0,
+            total: 0
+        }
+    };
+
+    const itemsSubjObj = [
+        { texto: "Refiere sensación de falta de aire desde hace 3 días", tipo: "subjetivo" },
+        { texto: "Manifiesta tos con expectoración amarillenta", tipo: "subjetivo" },
+        { texto: "Frecuencia respiratoria: 28 rpm", tipo: "objetivo" },
+        { texto: "SatO₂: 88%", tipo: "objetivo" },
+        { texto: "Uso de musculatura accesoria durante la inspiración", tipo: "objetivo" },
+        { texto: "Dice que empeora al caminar pocos metros", tipo: "subjetivo" }
+    ];
+
+    function goToStep(n) {
+        document.querySelectorAll(".step").forEach(s => s.classList.remove("active"));
+        document.querySelector('.step[data-step="' + n + '"]').classList.add("active");
+
+        document.querySelectorAll("section.card").forEach(sec => sec.classList.add("hidden"));
+        document.getElementById("step-" + n).classList.remove("hidden");
+
+        if (n === 4) {
+            inicializarSubjObj();
+        }
+        if (n === 5) {
+            generarResumen();
+        }
+    }
+
+    function toggleModeloCaso() {
+        const box = document.getElementById("modelo-caso");
+        box.classList.toggle("hidden");
+    }
+
+    function validarPaso2() {
+        const nombre = document.getElementById("paciente-nombre").value.trim();
+        const edad = document.getElementById("paciente-edad").value.trim();
+        const motivo = document.getElementById("paciente-motivo").value.trim();
+        const fr = document.getElementById("fr").value.trim();
+        const sato2 = document.getElementById("sato2").value.trim();
+
+        const feedback = document.getElementById("feedback-step2");
+        let mensajes = [];
+
+        if (!nombre) mensajes.push("Completa el nombre o código del paciente.");
+        if (!edad) mensajes.push("Indica la edad del paciente.");
+        if (!motivo) mensajes.push("Escribe el motivo de consulta con tus palabras.");
+        if (!fr) mensajes.push("Registra la frecuencia respiratoria.");
+        if (!sato2) mensajes.push("Registra la saturación de oxígeno.");
+
+        if (mensajes.length > 0) {
+            feedback.textContent = mensajes.join(" ");
+            feedback.className = "feedback bad";
+            return;
+        }
+
+        datos.identificacion = {
+            nombre: nombre,
+            edad: edad,
+            sexo: document.getElementById("paciente-sexo").value || "No especificado",
+            fecha: document.getElementById("paciente-fecha").value || "No registrada",
+            motivo: motivo,
+            fr: fr,
+            sato2: sato2,
+            fc: document.getElementById("fc").value.trim(),
+            pa: document.getElementById("pa").value.trim()
+        };
+
+        feedback.textContent = "Datos registrados. Continúa con la exploración respiratoria.";
+        feedback.className = "feedback good";
+
+        setTimeout(() => goToStep(3), 600);
+    }
+
+    function setupChips() {
+        document.querySelectorAll(".chip").forEach(chip => {
+            chip.addEventListener("click", () => {
+                chip.classList.toggle("selected");
+                guardarChips();
+            });
+        });
+    }
+
+    function guardarChips() {
+        datos.respiratorio.inspeccion = [];
+        datos.respiratorio.auscultacion = [];
+
+        document.querySelectorAll(".chip.selected").forEach(chip => {
+            const group = chip.dataset.group;
+            const texto = chip.textContent.trim();
+            if (group === "inspeccion") datos.respiratorio.inspeccion.push(texto);
+            if (group === "auscultacion") datos.respiratorio.auscultacion.push(texto);
+        });
+    }
+
+    function validarPaso3() {
+        guardarChips();
+        const desc = document.getElementById("exploracion-descripcion").value.trim();
+        const feedback = document.getElementById("feedback-step3");
+
+        if (datos.respiratorio.inspeccion.length === 0 || datos.respiratorio.auscultacion.length === 0) {
+            feedback.textContent = "Selecciona al menos un hallazgo en inspección y uno en auscultación.";
+            feedback.className = "feedback bad";
+            return;
+        }
+
+        if (!desc) {
+            feedback.textContent = "Redacta una breve descripción de tu exploración respiratoria.";
+            feedback.className = "feedback bad";
+            return;
+        }
+
+        datos.respiratorio.descripcion = desc;
+        feedback.textContent = "Exploración registrada. Ahora clasifica los datos subjetivos y objetivos.";
+        feedback.className = "feedback good";
+
+        setTimeout(() => goToStep(4), 600);
+    }
+
+    function inicializarSubjObj() {
+        const source = document.getElementById("drag-source");
+        const dropSubj = document.getElementById("drop-subjetivo");
+        const dropObj = document.getElementById("drop-objetivo");
+        source.innerHTML = "";
+        dropSubj.querySelectorAll(".drag-item").forEach(el => el.remove());
+        dropObj.querySelectorAll(".drag-item").forEach(el => el.remove());
+        document.getElementById("feedback-subjobj").textContent = "";
+
+        itemsSubjObj.forEach((item, idx) => {
+            const div = document.createElement("div");
+            div.className = "drag-item";
+            div.textContent = item.texto;
+            div.draggable = true;
+            div.dataset.index = idx.toString();
+            div.dataset.tipo = item.tipo;
+
+            div.addEventListener("dragstart", dragStart);
+            div.addEventListener("click", () => {
+                if (div.parentElement.id === "drag-source") {
+                    dropSubj.appendChild(div);
+                } else if (div.parentElement.id === "drop-subjetivo") {
+                    dropObj.appendChild(div);
+                } else {
+                    source.appendChild(div);
+                }
+            });
+
+            source.appendChild(div);
+        });
+
+        [source, dropSubj, dropObj].forEach(zone => {
+            zone.addEventListener("dragover", dragOver);
+            zone.addEventListener("drop", dropItem);
+        });
+    }
+
+    function dragStart(e) {
+        e.dataTransfer.setData("text/plain", e.target.dataset.index);
+    }
+
+    function dragOver(e) {
+        e.preventDefault();
+    }
+
+    function dropItem(e) {
+        e.preventDefault();
+        const index = e.dataTransfer.getData("text/plain");
+        const item = document.querySelector('.drag-item[data-index="' + index + '"]');
+        if (item && e.currentTarget) {
+            e.currentTarget.appendChild(item);
+        }
+    }
+
+    function corregirSubjObj() {
+        const dropSubj = document.getElementById("drop-subjetivo");
+        const dropObj = document.getElementById("drop-objetivo");
+        const feedback = document.getElementById("feedback-subjobj");
+
+        let aciertos = 0;
+        let total = itemsSubjObj.length;
+
+        datos.subjObj.subjetivos = [];
+        datos.subjObj.objetivos = [];
+
+        dropSubj.querySelectorAll(".drag-item").forEach(item => {
+            const idx = parseInt(item.dataset.index, 10);
+            const correcto = itemsSubjObj[idx].tipo === "subjetivo";
+            if (correcto) aciertos++;
+            datos.subjObj.subjetivos.push(item.textContent.trim());
+            pintarPill(item, correcto);
+        });
+
+        dropObj.querySelectorAll(".drag-item").forEach(item => {
+            const idx = parseInt(item.dataset.index, 10);
+            const correcto = itemsSubjObj[idx].tipo === "objetivo";
+            if (correcto) aciertos++;
+            datos.subjObj.objetivos.push(item.textContent.trim());
+            pintarPill(item, correcto);
+        });
+
+        datos.subjObj.aciertos = aciertos;
+        datos.subjObj.total = total;
+
+        const porcentaje = Math.round((aciertos / total) * 100);
+        feedback.textContent = `Aciertos: ${aciertos}/${total} (${porcentaje}%). Verde = bien clasificado, rojo = incorrecto.`;
+        feedback.className = "feedback good";
+
+        setTimeout(() => goToStep(5), 900);
+    }
+
+    function pintarPill(item, correcto) {
+        item.style.borderColor = correcto ? "#c8e6c9" : "#ffcdd2";
+        item.style.background = correcto ? "#e8f5e9" : "#ffebee";
+        item.style.color = correcto ? "#2e7d32" : "#c62828";
+    }
+
+    function generarResumen() {
+        const rId = document.getElementById("resumen-identificacion");
+        const rResp = document.getElementById("resumen-respiratorio");
+        const rSO = document.getElementById("resumen-subjobj");
+
+        const id = datos.identificacion;
+        const resp = datos.respiratorio;
+        const so = datos.subjObj;
+
+        rId.innerHTML = `
+            <h3>Datos de identificación</h3>
+            <p><strong>Paciente:</strong> ${id.nombre || "No registrado"} (${id.edad || "?"} años, ${id.sexo})</p>
+            <p><strong>Fecha de valoración:</strong> ${id.fecha}</p>
+            <p><strong>Motivo de consulta:</strong> ${id.motivo || "Sin registrar"}</p>
+            <p>
+                <span class="tag">FR: ${id.fr || "-" } rpm</span>
+                <span class="tag">SatO₂: ${id.sato2 || "-"} %</span>
+                <span class="tag">FC: ${id.fc || "-" } lpm</span>
+                <span class="tag">PA: ${id.pa || "-"}</span>
+            </p>
+        `;
+
+        rResp.innerHTML = `
+            <h3>Valoración respiratoria</h3>
+            <p><strong>Inspección:</strong> ${resp.inspeccion.length ? resp.inspeccion.join(", ") : "No registrada"}</p>
+            <p><strong>Auscultación:</strong> ${resp.auscultacion.length ? resp.auscultacion.join(", ") : "No registrada"}</p>
+            <p><strong>Descripción sintética:</strong> ${resp.descripcion || "No registrada"}</p>
+        `;
+
+        const porcentaje = so.total ? Math.round((so.aciertos / so.total) * 100) : 0;
+
+        rSO.innerHTML = `
+            <h3>Datos subjetivos vs objetivos</h3>
+            <p><strong>Subjetivos (según alumno):</strong> ${so.subjetivos.length ? so.subjetivos.join(" | ") : "No clasificados"}</p>
+            <p><strong>Objetivos (según alumno):</strong> ${so.objetivos.length ? so.objetivos.join(" | ") : "No clasificados"}</p>
+            <p><strong>Resultado del ejercicio:</strong> ${so.aciertos}/${so.total} aciertos (${porcentaje}%).</p>
+        `;
+    }
+
+    function reiniciarSimulador() {
+        datos = {
+            identificacion: {},
+            respiratorio: {
+                inspeccion: [],
+                auscultacion: [],
+                descripcion: ""
+            },
+            subjObj: {
+                subjetivos: [],
+                objetivos: [],
+                aciertos: 0,
+                total: 0
+            }
+        };
+
+        document.querySelectorAll("input, textarea, select").forEach(el => {
+            if (el.type === "date" || el.type === "number" || el.type === "text" || el.tagName === "TEXTAREA") {
+                el.value = "";
+            }
+            if (el.tagName === "SELECT") el.selectedIndex = 0;
+        });
+
+        document.querySelectorAll(".chip").forEach(chip => chip.classList.remove("selected"));
+
+        document.getElementById("feedback-step2").textContent = "";
+        document.getElementById("feedback-step3").textContent = "";
+        document.getElementById("feedback-subjobj").textContent = "";
+        document.getElementById("modelo-caso").classList.add("hidden");
+
+        goToStep(1);
+    }
+
+    setupChips();
+</script>
+</body>
+</html>
